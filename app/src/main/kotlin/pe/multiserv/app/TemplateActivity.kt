@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 
 /** Crear o editar un mensaje con sus imágenes. */
 class TemplateActivity : Activity() {
-    private lateinit var db: Db
+    private val db: Db get() = Db.get(this)
     private var templateId = 0L
     private var productId = 0L
     private lateinit var titleInput: EditText
@@ -30,7 +30,6 @@ class TemplateActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = Db.get(this)
         templateId = savedInstanceState?.getLong("template_id") ?: intent.getLongExtra("template_id", 0)
         replacingImageId = savedInstanceState?.getLong("replacing") ?: 0
         val existing = if (templateId > 0) db.template(templateId) else null

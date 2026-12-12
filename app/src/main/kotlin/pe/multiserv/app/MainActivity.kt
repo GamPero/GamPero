@@ -14,7 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 
 class MainActivity : Activity() {
-    private lateinit var db: Db
+    private val db: Db get() = Db.get(this)
     private lateinit var content: FrameLayout
     private lateinit var bottomBar: LinearLayout
     private var tab = "mensajes"
@@ -24,7 +24,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = Db.get(this)
         tab = savedInstanceState?.getString("tab") ?: intent.getStringExtra(Reminders.EXTRA_TAB) ?: "mensajes"
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -148,7 +147,7 @@ class MainActivity : Activity() {
         col.addView(list)
         fillMessages(list)
         sv.post { sv.scrollTo(0, msgScroll) }
-        sv.viewTreeObserver.addOnScrollChangedListener { msgScroll = sv.scrollY }
+        sv.setOnScrollChangeListener { _, _, y, _, _ -> msgScroll = y }
         return sv
     }
 
@@ -283,7 +282,7 @@ class MainActivity : Activity() {
         col.addView(list)
         fillSales(list)
         sv.post { sv.scrollTo(0, saleScroll) }
-        sv.viewTreeObserver.addOnScrollChangedListener { saleScroll = sv.scrollY }
+        sv.setOnScrollChangeListener { _, _, y, _, _ -> saleScroll = y }
         return sv
     }
 

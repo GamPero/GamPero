@@ -117,8 +117,7 @@ object Reminders {
         val now = System.currentTimeMillis()
         val h = prefs.reminderHour
         val m = prefs.reminderMinute
-        if (notifyIfDue && ReminderPlan.shouldNotifyNow(sale.endDate, sale.notifiedAt, now, h, m)) {
-            notify(ctx, sale)
+        if (notifyIfDue && ReminderPlan.shouldNotifyNow(sale.endDate, sale.notifiedAt, now, h, m) && notify(ctx, sale)) {
             db.setNotified(sale.id, now)
             sale = sale.copy(notifiedAt = now)
         }
@@ -145,8 +144,8 @@ object Reminders {
                 continue
             }
             // Si un aviso programado se perdió (teléfono apagado), se avisa ahora.
-            if (s.reminderAt in 1..now && s.reminderAt > s.notifiedAt) {
-                notify(ctx, s); db.setNotified(s.id, now); db.setReminder(s.id, 0)
+            if (s.reminderAt in 1..now && s.reminderAt > s.notifiedAt && notify(ctx, s)) {
+                db.setNotified(s.id, now); db.setReminder(s.id, 0)
             }
             schedule(ctx, s.id)
         }
@@ -158,9 +157,10 @@ object Reminders {
         val sale = db.sale(saleId) ?: return
         if (sale.finalized || !Prefs(ctx).remindersEnabled) return
         val now = System.currentTimeMillis()
-        notify(ctx, sale)
-        db.setNotified(sale.id, now)
         db.setReminder(sale.id, 0)
+        if (now >= sale.endDate) return
+        // Si las notificaciones están bloqueadas, el aviso no se da por hecho.
+        if (notify(ctx, sale)) db.setNotified(sale.id, now)
         schedule(ctx, sale.id, notifyIfDue = false)
     }
 
@@ -188,8 +188,9 @@ object Reminders {
             .setPrimaryClip(ClipData.newPlainText("Mensaje de renovación", renewalMessage(ctx, sale)))
     }
 
-    fun notify(ctx: Context, sale: Sale) {
-        if (!notificationsAllowed(ctx)) return
+    /** Muestra el aviso; devuelve false si las notificaciones están bloqueadas. */
+    fun notify(ctx: Context, sale: Sale): Boolean {
+        if (!notificationsAllowed(ctx)) return false
         val id = sale.id.toInt()
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(
@@ -227,6 +228,7 @@ object Reminders {
             .addAction(Notification.Action.Builder(null, "Más tarde", later).build())
             .build()
         ctx.getSystemService(NotificationManager::class.java).notify(id, n)
+        return true
     }
 }
 
@@ -262,6 +264,11 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 Reminders.createChannel(ctx)
                 Reminders.scheduleDailyJob(ctx)
+                if (intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_TIME_CHANGED) {
+                    // Los momentos de aviso cambian con la hora o la zona: se recalculan desde cero.
+                    val db = Db.get(ctx)
+                    db.sales().forEach { if (it.reminderAt != 0L) db.setReminder(it.id, 0) }
+                }
                 Reminders.rescheduleAll(ctx)
             } finally {
                 pending.finish()

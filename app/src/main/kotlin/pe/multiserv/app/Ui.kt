@@ -431,12 +431,10 @@ object Ui {
         col.setPadding(ctx.dp(22), ctx.dp(22), ctx.dp(22), ctx.dp(18))
         sv.background = shape(ctx, C.SUPERFICIE, C.CARBON, 2.5f, 28f)
         col.addView(text(ctx, title, 20f, C.CARBON, 600).margins(0, 0, 0, 8))
+        d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         build(col, d)
         d.setContentView(sv)
-        d.window?.apply {
-            setLayout((ctx.resources.displayMetrics.widthPixels * 0.9f).toInt(), WRAP)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        }
+        d.window?.setLayout((ctx.resources.displayMetrics.widthPixels * 0.9f).toInt(), WRAP)
         d.show()
         return d
     }
@@ -473,7 +471,7 @@ object Ui {
                     }
                 }))
             et.requestFocus()
-            d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         }
     }
 

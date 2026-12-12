@@ -15,7 +15,7 @@ import android.widget.LinearLayout
 
 /** Mensajes de un producto. */
 class ProductActivity : Activity() {
-    private lateinit var db: Db
+    private val db: Db get() = Db.get(this)
     private var productId = 0L
     private lateinit var root: LinearLayout
     private var query = ""
@@ -23,7 +23,6 @@ class ProductActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = Db.get(this)
         productId = intent.getLongExtra("product_id", 0)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         Ui.setContent(this, root)
@@ -74,7 +73,7 @@ class ProductActivity : Activity() {
             }, lp())
         })
         sv.post { sv.scrollTo(0, scrollY) }
-        sv.viewTreeObserver.addOnScrollChangedListener { scrollY = sv.scrollY }
+        sv.setOnScrollChangeListener { _, _, y, _, _ -> scrollY = y }
     }
 
     private fun fill(list: LinearLayout, p: Product) {

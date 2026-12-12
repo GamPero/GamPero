@@ -57,10 +57,18 @@ object Backup {
 
         // Cancela las alarmas actuales antes de reemplazar los datos.
         Db.get(ctx).sales().forEach { Reminders.cancel(ctx, it.id); Reminders.dismissNotification(ctx, it.id) }
-        Db.closeForRestore()
         val dbFile = ctx.getDatabasePath(Db.NAME)
-        listOf("", "-wal", "-shm", "-journal").forEach { File(dbFile.path + it).delete() }
-        File(tmp, DB_ENTRY).copyTo(dbFile, overwrite = true)
+        // Primero se copia a un archivo temporal: si falla, los datos actuales no se tocan.
+        val staged = File(dbFile.path + ".restore")
+        File(tmp, DB_ENTRY).copyTo(staged, overwrite = true)
+        // Mientras se reemplaza el archivo nadie puede abrir la base (Db.get espera este bloqueo).
+        synchronized(Db.Companion) {
+            Db.closeForRestore()
+            listOf("-wal", "-shm", "-journal").forEach { File(dbFile.path + it).delete() }
+            if (!staged.renameTo(dbFile)) {
+                staged.copyTo(dbFile, overwrite = true); staged.delete()
+            }
+        }
 
         val imgDir = Images.dir(ctx)
         imgDir.listFiles()?.forEach { it.delete() }

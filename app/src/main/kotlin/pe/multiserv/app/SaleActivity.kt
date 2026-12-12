@@ -11,7 +11,7 @@ import android.widget.TextView
 
 /** Añadir o editar una venta. */
 class SaleActivity : Activity() {
-    private lateinit var db: Db
+    private val db: Db get() = Db.get(this)
     private var saleId = 0L
     private var existing: Sale? = null
     private lateinit var clientInput: EditText
@@ -25,7 +25,6 @@ class SaleActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = Db.get(this)
         saleId = intent.getLongExtra("sale_id", 0)
         existing = if (saleId > 0) db.sale(saleId) else null
         val s = existing
@@ -61,8 +60,8 @@ class SaleActivity : Activity() {
         val startRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         startText = Ui.text(this, "", 16f, C.CARBON, 500)
         startRow.addView(startText, lp(0, WRAP, 1f).apply { leftMargin = dp(4) })
-        startRow.addView(Ui.smallButton(this, "Fecha", R.drawable.ic_calendar) { pickDate() })
-        startRow.addView(Ui.smallButton(this, "Hora", R.drawable.ic_clock) { pickTime() }.margins(8, 0, 0, 0))
+        startRow.addView(Ui.smallButton(this, "Fecha", R.drawable.ic_calendar) { pickDate() }, LinearLayout.LayoutParams(WRAP, WRAP))
+        startRow.addView(Ui.smallButton(this, "Hora", R.drawable.ic_clock) { pickTime() }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(8) })
         col.addView(startRow)
         val (todayScroll, todayRow) = Ui.chipRow(this)
         todayRow.addView(Ui.chip(this, "Hoy, ahora", false) { start = System.currentTimeMillis(); refreshEnd() })
@@ -91,12 +90,23 @@ class SaleActivity : Activity() {
             addView(Ui.primaryButton(this@SaleActivity, "Guardar venta", R.drawable.ic_check) { save() }, lp())
         })
         Ui.setContent(this, root)
+        savedInstanceState?.let { b ->
+            clientInput.setText(b.getString("client") ?: "")
+            productInput.setText(b.getString("product") ?: "")
+            notesInput.setText(b.getString("notes") ?: "")
+            picker.set(b.getInt("dur_value", picker.value), DurationUnit.of(b.getString("dur_unit") ?: picker.unit.key))
+        }
         refreshEnd()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong("start", start)
+        outState.putString("client", clientInput.text.toString())
+        outState.putString("product", productInput.text.toString())
+        outState.putString("notes", notesInput.text.toString())
+        outState.putInt("dur_value", picker.value)
+        outState.putString("dur_unit", picker.unit.key)
     }
 
     private fun renderProductChips() {
@@ -145,7 +155,9 @@ class SaleActivity : Activity() {
         if (product.isEmpty()) { productInput.error = "Elige o escribe un producto"; productInput.requestFocus(); return }
         if (!picker.isValid()) { Ui.toast(this, "Escribe una duración válida"); return }
         val end = endMillis()
-        val old = existing
+        // Se relee de la base para no pisar un aviso ya mostrado o un "Más tarde" pendiente.
+        val old = existing?.let { db.sale(it.id) }
+        if (existing != null && old == null) { finish(); return }
         if (old == null) {
             val id = db.insertSale(Sale(0, client, product, picker.value, picker.unit, start, end,
                 notesInput.text.toString().trim(), Sale.STATUS_ACTIVA, 0, 0))
@@ -159,7 +171,6 @@ class SaleActivity : Activity() {
                 notifiedAt = if (endChanged) 0 else old.notifiedAt,
                 reminderAt = if (endChanged) 0 else old.reminderAt,
             ))
-            Reminders.cancel(this, old.id)
             Reminders.schedule(this, old.id)
         }
         android.widget.Toast.makeText(this, "Venta guardada", android.widget.Toast.LENGTH_SHORT).show()
