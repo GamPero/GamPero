@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="crema">#F3E2D0</color>
+    <color name="superficie">#F8EDE0</color>
+    <color name="carbon">#222222</color>
+    <color name="texto_secundario">#5B4A3B</color>
+    <color name="arena">#EBCFB0</color>
+    <color name="arena_medio">#D9B896</color>
+</resources>
