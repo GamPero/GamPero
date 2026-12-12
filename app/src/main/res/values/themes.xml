@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MultiServ" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/crema</item>
+        <item name="android:colorBackground">@color/crema</item>
+        <item name="android:colorPrimary">@color/carbon</item>
+        <item name="android:colorPrimaryDark">@color/crema</item>
+        <item name="android:colorAccent">@color/carbon</item>
+        <item name="android:colorControlNormal">@color/carbon</item>
+        <item name="android:colorControlActivated">@color/carbon</item>
+        <item name="android:colorControlHighlight">#33222222</item>
+        <item name="android:textColorPrimary">@color/carbon</item>
+        <item name="android:textColorSecondary">@color/texto_secundario</item>
+        <item name="android:textColorHint">@color/texto_secundario</item>
+        <item name="android:statusBarColor">@color/crema</item>
+        <item name="android:navigationBarColor">@color/crema</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">@font/outfit</item>
+        <item name="android:alertDialogTheme">@style/Theme.MultiServ.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/Theme.MultiServ.Dialog</item>
+        <item name="android:timePickerDialogTheme">@style/Theme.MultiServ.Dialog</item>
+    </style>
+    <style name="Theme.MultiServ.Dialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/carbon</item>
+        <item name="android:colorPrimary">@color/carbon</item>
+        <item name="android:colorControlActivated">@color/carbon</item>
+        <item name="android:textColorPrimary">@color/carbon</item>
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:fontFamily">@font/outfit</item>
+    </style>
+    <style name="Theme.MultiServ.Sheet" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:fontFamily">@font/outfit</item>
+        <item name="android:colorAccent">@color/carbon</item>
+        <item name="android:colorControlActivated">@color/carbon</item>
+        <item name="android:textColorPrimary">@color/carbon</item>
+    </style>
+</resources>
